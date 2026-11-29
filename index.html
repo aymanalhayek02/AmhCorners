@@ -1904,7 +1904,7 @@ body.pk-dragging{cursor:grabbing}
 @media (max-width:760px) and (max-height:780px){ #view-calc .sci{padding-bottom:6px} #view-calc .sci-num{gap:3px 6px} #view-calc .sci-fn{padding-bottom:4px} }
 
 </style>
-<script>window.AMH_BUILD="de1c3ca918cc";(function(){if(location.protocol.indexOf("http")!==0)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.v||j.v===window.AMH_BUILD)return;var k="amh-upd-"+j.v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1");location.reload()}).catch(function(){})})();</script>
+<script>window.AMH_BUILD="d4f59a9f75b1";(function(){if(location.protocol.indexOf("http")!==0)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.v||j.v===window.AMH_BUILD)return;var k="amh-upd-"+j.v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1");location.reload()}).catch(function(){})})();</script>
 </head>
 <body>
 <noscript><div style="position:fixed;inset:0;z-index:2000;background:#F7F8FA;color:#0B1220;font:16px/1.55 system-ui,Segoe UI,Arial,sans-serif;padding:28px 20px;overflow:auto"><div style="max-width:520px;margin:0 auto"><h1 style="font-size:1.5rem;margin:0 0 10px">Open AMH Corners in your browser</h1><p>This page was opened in a preview viewer (for example from WhatsApp, Telegram, email or the Files app). Previews switch off the code the site needs, so the sections cannot open.</p><p><b>To fix it:</b> use the share or "Open in" button and choose <b>Chrome</b> or <b>Safari</b>, or open the online link you were sent.</p></div></div></noscript>
@@ -6582,11 +6582,12 @@ const CE = (() => {
 
   /* ---------- evaluator ---------- */
   const CONST = { pi: Math.PI, e: Math.E, inf: Infinity };
-  const st = { deg: false, vars: {}, fns: {}, ans: 0 };
+  const st = { deg: true, vars: {}, fns: {}, ans: 0 };
   const trig = f => x => f(st.deg ? x * Math.PI / 180 : x), atrig = f => x => st.deg ? f(x) * 180 / Math.PI : f(x);
   const listFn = f => (...a) => f(a.length === 1 && isArr(a[0]) ? flat(a[0]) : a.flat(Infinity));
   const FN = {
-    sin: trig(Math.sin), cos: trig(Math.cos), tan: trig(Math.tan), asin: atrig(Math.asin), acos: atrig(Math.acos), atan: atrig(Math.atan),
+    sin: x => st.deg && x % 180 === 0 ? 0 : trig(Math.sin)(x), cos: x => st.deg && Math.abs(x % 180) === 90 ? 0 : trig(Math.cos)(x),
+    tan: x => st.deg && x % 180 === 0 ? 0 : st.deg && Math.abs(x % 180) === 90 ? NaN : trig(Math.tan)(x), asin: atrig(Math.asin), acos: atrig(Math.acos), atan: atrig(Math.atan),
     sinh: Math.sinh, cosh: Math.cosh, tanh: Math.tanh, ln: Math.log, log: (x, b) => b === undefined ? Math.log10(x) : Math.log(x) / Math.log(b), log2: Math.log2,
     exp: Math.exp, sqrt: Math.sqrt, cbrt: Math.cbrt, root: (x, n) => x < 0 && n % 2 === 1 ? -Math.pow(-x, 1 / n) : Math.pow(x, 1 / n), abs: Math.abs, floor: Math.floor, ceil: Math.ceil,
     round: (x, d = 0) => Math.round(x * 10 ** d) / 10 ** d, sign: Math.sign, mod: (a, b) => ((a % b) + b) % b, fact, gcd, lcm: (a, b) => Math.abs(a * b) / gcd(a, b),
@@ -6726,7 +6727,7 @@ const CE = (() => {
 <script>
 /* ===== Engineering calculator UI: Calculate, Graph, Lists & stats, Distributions, Catalog ===== */
 const CALC = { tab: "calc", hist: [], exact: true, shift: false, recall: -1,
-  fx: ["x^2-4", "sin(x)", "", ""], win: { x0: -10, x1: 10, y0: -7, y1: 7 }, L1: "52 55 49 61 58 54 57 50 53 56", L2: "1 2 3 4 5 6 7 8 9 10", model: "lin", dist: "norm" };
+  fx: ["x^2-4", "0.5x+1", "", ""], win: { x0: -10, x1: 10, y0: -7, y1: 7 }, L1: "52 55 49 61 58 54 57 50 53 56", L2: "1 2 3 4 5 6 7 8 9 10", model: "lin", dist: "norm" };
 const GCOL = ["#2557D6", "#C8323C", "#1F7A5A", "#D9961A"];
 const CATALOG = [
   ["Basics", [["+ − × ÷ ^", "2^10", "Arithmetic. Implicit multiplication works: 2x, 3(4+1), 2pi."], ["x!", "5!", "Factorial."], ["x%", "15%", "Percent (divides by 100)."], ["ans", "ans*2", "The last answer."], ["name:=value", "a:=4", "Store a variable."], ["f(x):=expr", "f(x):=x^2+1", "Define your own function, then call f(3)."]]],
@@ -7083,8 +7084,8 @@ const SC = { shift: false, alpha: false, hyp: false, pend: null, app: "comp", me
 ["A", "B", "C", "D", "E", "F", "X", "Y", "M", "PreAns"].forEach(v => { if (!(v in CE.st.vars)) CE.st.vars[v] = 0; });
 Object.assign(CE.FN, {
   pol: (x, y) => { const r = Math.hypot(x, y), t = Math.atan2(y, x); return [r, CE.st.deg ? t * 180 / Math.PI : t]; },
-  rec: (r, t) => { const a = CE.st.deg ? t * Math.PI / 180 : t; return [r * Math.cos(a), r * Math.sin(a)]; },
-  cot: x => 1 / Math.tan(CE.st.deg ? x * Math.PI / 180 : x), acot: x => { const v = Math.atan(1 / x); return CE.st.deg ? v * 180 / Math.PI : v; },
+  rec: (r, t) => [r * CE.FN.cos(t), r * CE.FN.sin(t)],
+  cot: x => CE.FN.cos(x) / CE.FN.sin(x), acot: x => { const v = Math.atan(1 / x); return CE.st.deg ? v * 180 / Math.PI : v; },
   asinh: Math.asinh, acosh: Math.acosh, atanh: Math.atanh, intg: Math.floor,
   f2c: f => (f - 32) * 5 / 9, c2f: c => c * 9 / 5 + 32,
   rand: () => Math.round(Math.random() * 1000) / 1000, randint: (a, b) => a + Math.floor(Math.random() * (b - a + 1))
@@ -7190,7 +7191,7 @@ function sciMenuPick(n) { const kind = SC.menu; el("scimenu").hidden = true; SC.
   if (kind === "mat") { const it = MAT_ITEMS.find(x => x[0] === n); if (it) put(it[2]); return; }
   if (kind === "const") { const it = CONSTS.find(x => x[0] === n); if (!it) return; if (inComp) { SC.fresh = false; const m = it[2].match(/\*10\^\((-?\d+)\)/); neText(it[2].replace(/\*10\^\((-?\d+)\)/, "")); if (m) { neIns(neAtom("*10")); const p = neNew("pow"); p.e = [...m[1]].map(neAtom); neIns(p); } neRedraw(); } else put(it[2]); return; }
   if (kind === "conv") { const it = CONVS.find(x => x[0] === n); if (!it) return; if (it[2] === "@f2c" || it[2] === "@c2f") { const fn = it[2] === "@f2c" ? "f2c(" : "c2f("; if (inComp) { NE.root.unshift(neAtom(fn)); NE.root.push(neAtom(")")); NE.cur = { a: NE.root, i: NE.root.length }; neRedraw(); } else put(fn, ")"); } else put(it[2]); return; }
-  if (kind === "clr") { if (n === "2" || n === "3") ["A", "B", "C", "D", "E", "F", "X", "Y", "M"].forEach(v => CE.st.vars[v] = 0); if (n === "3") { CALC.hist = []; CE.st.fns = {}; } if (n === "1" || n === "3") { CE.st.deg = false; CALC.exact = true; } sciMsg(n === "1" ? "Clear setup" : n === "2" ? "Clear memory" : "Clear all", "Done"); sciInd(); } }
+  if (kind === "clr") { if (n === "2" || n === "3") ["A", "B", "C", "D", "E", "F", "X", "Y", "M"].forEach(v => CE.st.vars[v] = 0); if (n === "3") { CALC.hist = []; CE.st.fns = {}; } if (n === "1" || n === "3") { CE.st.deg = true; CALC.exact = true; } sciMsg(n === "1" ? "Clear setup" : n === "2" ? "Clear memory" : "Clear all", "Done"); sciInd(); } }
 /* CALC: ask for each variable, then evaluate */
 function lastTree() { const l = CALC.hist.filter(h => !h.err && h.tree).pop(); return l ? JSON.parse(l.tree) : null; }
 function sciCalcPrompt() { const tree = neEmpty() ? lastTree() : JSON.parse(JSON.stringify(NE.root)); if (!tree) return; const s = neSer(tree);
