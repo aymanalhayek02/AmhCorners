@@ -1904,7 +1904,7 @@ body.pk-dragging{cursor:grabbing}
 @media (max-width:760px) and (max-height:780px){ #view-calc .sci{padding-bottom:6px} #view-calc .sci-num{gap:3px 6px} #view-calc .sci-fn{padding-bottom:4px} }
 
 </style>
-<script>window.AMH_BUILD="0fa1264ae1dd";(function(){if(location.protocol.indexOf("http")!==0)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.v||j.v===window.AMH_BUILD)return;var k="amh-upd-"+j.v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1");location.reload()}).catch(function(){})})();</script>
+<script>window.AMH_BUILD="7fde367fa53d";(function(){if(location.protocol.indexOf("http")!==0)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.v||j.v===window.AMH_BUILD)return;var k="amh-upd-"+j.v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1");location.reload()}).catch(function(){})})();</script>
 </head>
 <body>
 <noscript><div style="position:fixed;inset:0;z-index:2000;background:#F7F8FA;color:#0B1220;font:16px/1.55 system-ui,Segoe UI,Arial,sans-serif;padding:28px 20px;overflow:auto"><div style="max-width:520px;margin:0 auto"><h1 style="font-size:1.5rem;margin:0 0 10px">Open AMH Corners in your browser</h1><p>This page was opened in a preview viewer (for example from WhatsApp, Telegram, email or the Files app). Previews switch off the code the site needs, so the sections cannot open.</p><p><b>To fix it:</b> use the share or "Open in" button and choose <b>Chrome</b> or <b>Safari</b>, or open the online link you were sent.</p></div></div></noscript>
@@ -1930,7 +1930,7 @@ function amhMark(size = 32, cls = "") {
   const clamp = t => t < 0 ? 0 : t > 1 ? 1 : t, ease = t => t < .5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2, out = t => 1 - Math.pow(1 - t, 3), back = t => 1 + 2.2 * Math.pow(t - 1, 3) + 1.2 * Math.pow(t - 1, 2), lerp = (a, b, t) => a + (b - a) * t;
   const span = (T, a, b) => clamp((T - a) / (b - a)), inout = (p, i = .12, o = .12) => Math.min(clamp(p / i), clamp((1 - p) / o));
   const gauss = () => { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); };
-  const SRC = "assets/intro.mp3", DESIGN = 43, FONT = '"Roboto Flex","Geist","Segoe UI",system-ui,sans-serif', MONO = '"Geist Mono",ui-monospace,Consolas,monospace';
+  const SRC = window.AMH_MUSIC || "assets/intro.mp3", DESIGN = 43, FONT = '"Roboto Flex","Geist","Segoe UI",system-ui,sans-serif', MONO = '"Geist Mono",ui-monospace,Consolas,monospace';
   const RED = "#FF5A5F", INK = "#EEF2F7";
   let seenFull = false; try { seenFull = localStorage.getItem("amh-intro-full") === "1"; } catch (e) {}
 
@@ -6436,12 +6436,13 @@ function wbSave() { try { localStorage.setItem(WB_KEY, JSON.stringify(WB)); } ca
 const wbPage = () => WB.pages[WB.cur];
 
 function renderBoard() { wbLoad(); const pg = wbPage(), prompt = WB_PROMPTS[dayIndex() % WB_PROMPTS.length];
-  el("view-board").innerHTML = `<div class="page-head"><h2>Think Tank Corner</h2><p>Think the way engineers think: with a pen. Sketch curves, derive formulas, draw fishbones. Works with a mouse, a touchscreen or a stylus (pressure-sensitive). Your pages stay in this browser.</p></div>
+  el("view-board").innerHTML = `<div class="page-head"><h2>Think Tank Corner</h2><p>Think the way engineers think: with a pen. Sketch curves, derive formulas, draw fishbones. Works with a mouse, a touchscreen or a stylus (pressure-sensitive). Paste a photo with Ctrl+V, and use Move to drag anything up, down, left or right. Your pages stay in this browser.</p></div>
   <div class="note info" style="max-width:none"><b class="ui">Today's practice.</b> ${prompt}</div>
   <div class="wb" id="wb">
     <div class="wb-bar" role="toolbar" aria-label="Think Tank tools">
-      <div class="seg" role="group" aria-label="Tool">${[["pen", "Pen", "P"], ["hl", "Highlighter", "H"], ["line", "Line", "L"], ["text", "Text", "T"], ["erase", "Eraser", "E"]].map(([k, l, s]) => `<button data-tool="${k}" class="${wbTool === k ? "on" : ""}" title="${l} (${s})" aria-pressed="${wbTool === k}">${l}</button>`).join("")}</div>
+      <div class="seg" role="group" aria-label="Tool">${[["move", "Move", "V"], ["pen", "Pen", "P"], ["hl", "Highlighter", "H"], ["line", "Line", "L"], ["text", "Text", "T"], ["erase", "Eraser", "E"]].map(([k, l, s]) => `<button data-tool="${k}" class="${wbTool === k ? "on" : ""}" title="${l} (${s})" aria-pressed="${wbTool === k}">${l}</button>`).join("")}</div>
       <div class="inks" role="group" aria-label="Colour">${WB_INKS.map(([n, c]) => `<button data-ink="${c}" class="${wbColor === c ? "on" : ""}" style="--c:${c}" title="${n}" aria-label="${n}" aria-pressed="${wbColor === c}"></button>`).join("")}</div>
+      <button class="btn sm quiet" id="wbphoto" title="Add a photo, or paste one with Ctrl+V">Add photo</button><input type="file" id="wbfile" accept="image/*" hidden><button class="btn sm quiet" id="wbdelsel" hidden>Delete selected</button>
       <label class="ui small">Size <input type="range" id="wbsize" min="1" max="24" value="${wbSize}" style="width:90px;vertical-align:middle"></label>
       <select id="wbpaper" aria-label="Paper">${WB_PAPERS.map(([k, l]) => `<option value="${k}" ${pg.paper === k ? "selected" : ""}>${l}</option>`).join("")}</select>
       <select id="wbtpl" aria-label="Template">${WB_TEMPLATES.map(([k, l]) => `<option value="${k}" ${pg.tpl === k ? "selected" : ""}>${l}</option>`).join("")}</select>
@@ -6452,8 +6453,8 @@ function renderBoard() { wbLoad(); const pg = wbPage(), prompt = WB_PROMPTS[dayI
     <div class="wb-stage"><canvas id="wbbg" width="${WB_W}" height="${WB_H}" aria-hidden="true"></canvas><canvas id="wbink" width="${WB_W}" height="${WB_H}" aria-label="Drawing area"></canvas></div>
     <div class="wb-pages"><span class="ui small muted">Pages</span>${WB.pages.map((p, i) => `<button class="pg ${i === WB.cur ? "on" : ""}" data-pg="${i}">${i + 1}</button>`).join("")}<button class="pg" id="wbadd" title="New page">+</button>${WB.pages.length > 1 ? `<button class="btn sm quiet" id="wbdel">Delete this page</button>` : ""}</div>
   </div>
-  <p class="small muted" style="margin-top:10px">Shortcuts: P pen, H highlighter, L line, T text, E eraser, Ctrl+Z undo, Ctrl+Y redo.</p>`;
-  wbWire(); wbPaint(); curDraw = null; }
+  <p class="small muted" style="margin-top:10px">Move: drag text, photos or drawings; arrow keys nudge, Delete removes, double-click text to edit it, drag a photo's corner to resize it. Shortcuts: V move, P pen, H highlighter, L line, T text, E eraser, Ctrl+Z undo, Ctrl+Y redo.</p>`;
+  wbWire(); wbPaint(); wbClean(); curDraw = null; }
 
 function wbBg() { const c = el("wbbg").getContext("2d"), pg = wbPage(), ink = "#1B2A3A";
   c.fillStyle = "#FDFDFB"; c.fillRect(0, 0, WB_W, WB_H); c.lineWidth = 1;
@@ -6476,6 +6477,7 @@ function wbBg() { const c = el("wbbg").getContext("2d"), pg = wbPage(), ink = "#
   } }
 
 function wbStroke(c, s) { c.save(); c.lineCap = "round"; c.lineJoin = "round";
+  if (s.tool === "img") { wbDrawImg(c, s); c.restore(); return; }
   if (s.tool === "text") { c.fillStyle = s.color; c.font = `${Math.round(s.size * 5 + 14)}px "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive`; c.textBaseline = "top"; String(s.text).split("\n").forEach((ln, i) => c.fillText(ln, s.pts[0][0], s.pts[0][1] + i * (s.size * 6 + 18))); c.restore(); return; }
   if (s.tool === "erase") { c.globalCompositeOperation = "destination-out"; c.strokeStyle = "#000"; }
   else if (s.tool === "hl") { c.globalAlpha = .28; c.strokeStyle = s.color; c.lineCap = "butt"; }
@@ -6484,41 +6486,120 @@ function wbStroke(c, s) { c.save(); c.lineCap = "round"; c.lineJoin = "round";
   if (s.tool === "line" || p.length < 3) { c.lineWidth = w; c.beginPath(); c.moveTo(p[0][0], p[0][1]); c.lineTo(p[p.length - 1][0], p[p.length - 1][1]); if (p.length === 1) c.lineTo(p[0][0] + .1, p[0][1]); c.stroke(); c.restore(); return; }
   if (s.tool === "pen" && p.some(q => q[2] !== .5)) { for (let i = 1; i < p.length - 1; i++) { const a = p[i - 1], b = p[i], d = p[i + 1]; c.lineWidth = w * (0.35 + 1.3 * b[2]); c.beginPath(); c.moveTo((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); c.quadraticCurveTo(b[0], b[1], (b[0] + d[0]) / 2, (b[1] + d[1]) / 2); c.stroke(); } c.restore(); return; }
   c.lineWidth = w; c.beginPath(); c.moveTo(p[0][0], p[0][1]); for (let i = 1; i < p.length - 1; i++) c.quadraticCurveTo(p[i][0], p[i][1], (p[i][0] + p[i + 1][0]) / 2, (p[i][1] + p[i + 1][1]) / 2); c.lineTo(p[p.length - 1][0], p[p.length - 1][1]); c.stroke(); c.restore(); }
-function wbPaint() { if (!el("wbink")) return; wbBg(); const c = el("wbink").getContext("2d"); c.clearRect(0, 0, WB_W, WB_H); wbPage().strokes.forEach(s => wbStroke(c, s)); if (wbDrawing) wbStroke(c, wbDrawing); }
+function wbPaint() { if (!el("wbink")) return; wbBg(); const c = el("wbink").getContext("2d"); c.clearRect(0, 0, WB_W, WB_H); wbPage().strokes.forEach(s => { if (s !== wbEditing) wbStroke(c, s); }); if (wbDrawing) wbStroke(c, wbDrawing); wbDrawSel(c); }
 
 function wbWire() { const ink = el("wbink"), V = el("view-board");
   const pos = e => { const r = ink.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / r.width * WB_W * 10) / 10, Math.round((e.clientY - r.top) / r.height * WB_H * 10) / 10, e.pointerType === "pen" && e.pressure ? Math.round(e.pressure * 100) / 100 : .5]; };
-  ink.onpointerdown = e => { if (e.button > 0) return; e.preventDefault(); const p = pos(e);
-    if (wbTool === "text") { wbTextAt(p, e); return; }
+  ink.onpointerdown = e => { if (e.button > 0) return; e.preventDefault(); const p = pos(e), open = document.querySelector(".wb-text");
+    if (open) { open.blur(); return; }
+    if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
+    if (wbTool === "move" || wbTool === "text") { const i = wbHandle(p, e.pointerType) ? wbPage().strokes.indexOf(wbSel) : wbHit(p, wbTool === "text", e.pointerType);
+      if (i >= 0) { const st = wbPage().strokes[i], again = wbSel === st && performance.now() - wbLastTap < 450; wbLastTap = performance.now();
+        if (st.tool === "text" && again) { wbSelect(null); wbTextAt(st.pts[0], null, st); return; }
+        const resize = wbSel === st && wbHandle(p, e.pointerType); wbSelect(st); ink.setPointerCapture(e.pointerId); wbDrag = { i, orig: st, at: p, resize, moved: false, before: wbPage().strokes.slice() }; return; }
+      wbSelect(null); if (wbTool === "text") wbTextAt(p, e); return; }
     ink.setPointerCapture(e.pointerId); wbDrawing = { tool: wbTool, color: wbColor, size: wbSize, pts: [p] }; };
-  ink.onpointermove = e => { if (!wbDrawing) return; const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+  ink.onpointermove = e => { if (wbDrag) { wbDragTo(pos(e)); return; }
+    if (wbTool === "move" && !wbDrawing && e.pointerType === "mouse") ink.style.cursor = wbHandle(pos(e)) ? "nwse-resize" : wbHit(pos(e)) >= 0 ? "move" : "default";
+    if (!wbDrawing) return; const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
     if (wbDrawing.tool === "line") wbDrawing.pts = [wbDrawing.pts[0], pos(e)]; else evs.forEach(ev => wbDrawing.pts.push(pos(ev)));
     const c = ink.getContext("2d"); if (wbDrawing.tool === "line" || wbDrawing.tool === "hl" || wbDrawing.pts.length < 4) wbPaint(); else { const t = { ...wbDrawing, pts: wbDrawing.pts.slice(-4) }; wbStroke(c, t); } };
-  const end = () => { if (!wbDrawing) return; wbPage().strokes.push(wbDrawing); wbDrawing = null; wbRedo = []; wbSave(); wbPaint(); };
+  const end = () => { if (wbDrag) { const d = wbDrag; wbDrag = null; if (d.moved) { wbMark(d.before); wbSave(); wbLastTap = 0; } return; }
+    if (!wbDrawing) return; const st = wbDrawing; wbDrawing = null; wbChange(a => [...a, st]); };
+  ink.style.cursor = wbTool === "move" ? "default" : "";
   ink.onpointerup = end; ink.onpointercancel = end; ink.onpointerleave = e => { if (e.pointerType === "mouse" && wbDrawing && !e.buttons) end(); };
-  V.querySelectorAll("[data-tool]").forEach(b => b.onclick = () => { wbTool = b.dataset.tool; renderBoard(); });
-  V.querySelectorAll("[data-ink]").forEach(b => b.onclick = () => { wbColor = b.dataset.ink; if (wbTool === "erase") wbTool = "pen"; renderBoard(); });
+  V.querySelectorAll("[data-tool]").forEach(b => b.onclick = () => { wbTool = b.dataset.tool; wbSel = null; renderBoard(); });
+  V.querySelectorAll("[data-ink]").forEach(b => b.onclick = () => { wbColor = b.dataset.ink; if (wbSel && wbSel.tool !== "img") wbReplace(wbSel, { color: wbColor }); if (wbTool === "erase") wbTool = "pen"; renderBoard(); });
   el("wbsize").oninput = e => wbSize = +e.target.value;
+  el("wbsize").onchange = e => { if (wbSel && wbSel.tool !== "img") wbReplace(wbSel, { size: +e.target.value }); };
+  el("wbphoto").onclick = () => el("wbfile").click();
+  el("wbfile").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) wbAddPhoto(f); };
+  el("wbdelsel").onclick = wbDelSel; el("wbdelsel").hidden = !wbSel;
+  ink.parentElement.ondragover = e => e.preventDefault();
+  ink.parentElement.ondrop = e => { e.preventDefault(); const f = [...e.dataTransfer.files].find(x => x.type.startsWith("image/")); if (f) wbAddPhoto(f, pos(e)); };
   el("wbpaper").onchange = e => { wbPage().paper = e.target.value; wbSave(); wbPaint(); };
   el("wbtpl").onchange = e => { wbPage().tpl = e.target.value; wbSave(); wbPaint(); };
   el("wbundo").onclick = wbUndo; el("wbredo").onclick = wbRedoFn;
-  el("wbclear").onclick = () => { if (!wbPage().strokes.length || confirm("Clear everything on this page? Undo can't bring it back after you leave the page.")) { wbRedo = wbPage().strokes.slice().reverse(); wbPage().strokes = []; wbSave(); wbPaint(); } };
-  el("wbpng").onclick = () => { const out = document.createElement("canvas"); out.width = WB_W; out.height = WB_H; const c = out.getContext("2d"); c.drawImage(el("wbbg"), 0, 0); c.drawImage(ink, 0, 0); const a = document.createElement("a"); a.download = `amh-think-tank-page-${WB.cur + 1}.png`; a.href = out.toDataURL("image/png"); a.click(); };
+  el("wbclear").onclick = () => { if (!wbPage().strokes.length || confirm("Clear everything on this page? Undo can't bring it back after you leave the page.")) { wbSel = null; wbChange(() => []); } };
+  el("wbpng").onclick = () => { wbSelect(null); const out = document.createElement("canvas"); out.width = WB_W; out.height = WB_H; const c = out.getContext("2d"); c.drawImage(el("wbbg"), 0, 0); c.drawImage(ink, 0, 0); const a = document.createElement("a"); a.download = `amh-think-tank-page-${WB.cur + 1}.png`; a.href = out.toDataURL("image/png"); a.click(); };
   el("wbfull").onclick = () => { const w = el("wb"); if (document.fullscreenElement) document.exitFullscreen(); else if (w.requestFullscreen) w.requestFullscreen(); };
-  V.querySelectorAll("[data-pg]").forEach(b => b.onclick = () => { WB.cur = +b.dataset.pg; wbRedo = []; wbSave(); renderBoard(); });
-  el("wbadd").onclick = () => { WB.pages.push({ paper: wbPage().paper, tpl: "none", strokes: [] }); WB.cur = WB.pages.length - 1; wbRedo = []; wbSave(); renderBoard(); };
-  if (el("wbdel")) el("wbdel").onclick = () => { if (!confirm(`Delete page ${WB.cur + 1}? This cannot be undone.`)) return; WB.pages.splice(WB.cur, 1); WB.cur = Math.max(0, WB.cur - 1); wbSave(); renderBoard(); }; }
-function wbUndo() { const s = wbPage().strokes.pop(); if (s) { wbRedo.push(s); wbSave(); wbPaint(); } }
-function wbRedoFn() { const s = wbRedo.pop(); if (s) { wbPage().strokes.push(s); wbSave(); wbPaint(); } }
-function wbTextAt(p, e) { const stage = el("wbink").parentElement, r = el("wbink").getBoundingClientRect(), inp = document.createElement("textarea");
-  inp.className = "wb-text"; inp.rows = 1; inp.style.left = (e.clientX - r.left) + "px"; inp.style.top = (e.clientY - r.top) + "px"; inp.style.color = wbColor; inp.style.fontSize = Math.max(12, (wbSize * 5 + 14) * r.width / WB_W) + "px"; inp.placeholder = "Type, then click outside";
-  stage.appendChild(inp); setTimeout(() => inp.focus(), 0);
-  const commit = () => { const t = inp.value.trim(); inp.remove(); if (t) { wbPage().strokes.push({ tool: "text", color: wbColor, size: wbSize, text: t, pts: [p] }); wbRedo = []; wbSave(); wbPaint(); } };
-  inp.onblur = commit; inp.onkeydown = ev => { if (ev.key === "Escape") { inp.value = ""; inp.blur(); } if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); inp.blur(); } }; }
+  V.querySelectorAll("[data-pg]").forEach(b => b.onclick = () => { WB.cur = +b.dataset.pg; wbReset(); wbSave(); renderBoard(); });
+  el("wbadd").onclick = () => { WB.pages.push({ paper: wbPage().paper, tpl: "none", strokes: [] }); WB.cur = WB.pages.length - 1; wbReset(); wbSave(); renderBoard(); };
+  if (el("wbdel")) el("wbdel").onclick = () => { if (!confirm(`Delete page ${WB.cur + 1}? This cannot be undone.`)) return; WB.pages.splice(WB.cur, 1); WB.cur = Math.max(0, WB.cur - 1); wbReset(); wbSave(); renderBoard(); }; }
+/* ---------- undo, selection and moving ----------
+   Strokes are never edited in place: a change makes a new stroke and a new list, so undo can simply go back to the old list. */
+let wbHist = [], wbSel = null, wbDrag = null, wbEditing = null, wbLastTap = 0;
+function wbReset() { wbHist = []; wbRedo = []; wbSel = null; wbDrag = null; }
+function wbMark(before) { wbHist.push(before); if (wbHist.length > 100) wbHist.shift(); wbRedo = []; }
+function wbChange(fn) { const a = wbPage().strokes; wbMark(a.slice()); wbPage().strokes = fn(a); wbSave(); wbPaint(); }
+function wbReplace(st, patch) { const n = { ...st, ...patch }; if (wbSel === st) wbSel = n; wbChange(a => a.map(x => x === st ? n : x)); }
+function wbUndo() { const a = wbPage().strokes; if (!wbHist.length && !a.length) return; wbRedo.push(a.slice()); wbPage().strokes = wbHist.length ? wbHist.pop() : a.slice(0, -1); wbSelect(null); wbSave(); wbPaint(); }
+function wbRedoFn() { if (!wbRedo.length) return; wbHist.push(wbPage().strokes.slice()); wbPage().strokes = wbRedo.pop(); wbSelect(null); wbSave(); wbPaint(); }
+function wbSelect(st) { wbSel = st; const b = el("wbdelsel"); if (b) b.hidden = !st; wbPaint(); }
+function wbDelSel() { if (!wbSel) return; const st = wbSel; wbSelect(null); wbChange(a => a.filter(x => x !== st)); }
+function wbBox(st) { const [x, y] = st.pts[0];
+  if (st.tool === "img") return [x, y, st.w, st.h];
+  if (st.tool === "text") { const c = wbBox.c = wbBox.c || document.createElement("canvas").getContext("2d"), L = String(st.text).split("\n"); c.font = `${Math.round(st.size * 5 + 14)}px "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive`;
+    return [x, y, Math.max(20, ...L.map(l => c.measureText(l).width)), L.length * (st.size * 6 + 18)]; }
+  let x0 = x, y0 = y, x1 = x, y1 = y; st.pts.forEach(q => { x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); }); return [x0, y0, x1 - x0, y1 - y0]; }
+const wbReach = type => Math.max(12, (type === "mouse" ? 8 : 18) * WB_W / (el("wbink").clientWidth || WB_W));
+function wbHit(p, blocksOnly, type = "mouse") { const a = wbPage().strokes, r = wbReach(type);
+  for (let i = a.length - 1; i >= 0; i--) { const st = a[i]; if (st.tool === "erase" || (blocksOnly && st.tool !== "text")) continue;
+    if (st.tool === "text" || st.tool === "img") { const [x, y, w, h] = wbBox(st), m = st.tool === "text" ? r / 2 : 0; if (p[0] >= x - m && p[0] <= x + w + m && p[1] >= y - m && p[1] <= y + h + m) return i; continue; }
+    const q = st.pts, t = r + (st.tool === "hl" ? st.size * 2.5 + 5 : st.size / 2);
+    for (let k = 0; k < q.length; k++) { const u = q[k], v = q[k + 1] || u, dx = v[0] - u[0], dy = v[1] - u[1], f = Math.max(0, Math.min(1, ((p[0] - u[0]) * dx + (p[1] - u[1]) * dy) / (dx * dx + dy * dy || 1))); if (Math.hypot(p[0] - u[0] - f * dx, p[1] - u[1] - f * dy) <= t) return i; } }
+  return -1; }
+function wbHandle(p, type = "mouse") { if (!wbSel || wbSel.tool !== "img") return false; const [x, y, w, h] = wbBox(wbSel), r = wbReach(type) * 1.4; return Math.abs(p[0] - x - w) <= r && Math.abs(p[1] - y - h) <= r; }
+function wbDragTo(p) { const d = wbDrag, o = d.orig; let dx = p[0] - d.at[0], dy = p[1] - d.at[1]; if (!d.moved && Math.hypot(dx, dy) < 5) return; d.moved = true;
+  const n = d.resize ? wbSized(o, o.w + dx) : wbShift(o, dx, dy); wbPage().strokes = wbPage().strokes.map((x, i) => i === d.i ? n : x); wbSel = n; wbPaint(); }
+function wbSized(o, w) { w = Math.max(60, Math.min(WB_W, w)); return { ...o, w: Math.round(w), h: Math.round(w * o.h / o.w) }; }
+/* part of every item stays on the board, so nothing can be lost off the edge */
+function wbShift(o, dx, dy) { const [x, y, w, h] = wbBox(o); dx = Math.max(40 - x - w, Math.min(WB_W - 40 - x, dx)); dy = Math.max(40 - y - h, Math.min(WB_H - 40 - y, dy)); const r = v => Math.round(v * 10) / 10;
+  return { ...o, pts: o.pts.map(q => [r(q[0] + dx), r(q[1] + dy), ...q.slice(2)]) }; }
+function wbDrawSel(c) { if (!wbSel) return; const [x, y, w, h] = wbBox(wbSel); c.save(); c.globalCompositeOperation = "source-over"; c.strokeStyle = "#2557D6"; c.lineWidth = 2.5; c.setLineDash([10, 7]); c.strokeRect(x - 8, y - 8, w + 16, h + 16);
+  if (wbSel.tool === "img") { c.setLineDash([]); c.fillStyle = "#fff"; c.lineWidth = 4; c.beginPath(); c.arc(x + w, y + h, 13, 0, 7); c.fill(); c.stroke(); } c.restore(); }
+
+/* ---------- photos: kept in IndexedDB, because large pictures would fill localStorage and block progress from saving ---------- */
+const wbImgs = {};
+let wbDbP = null;
+function wbDb() { return wbDbP = wbDbP || new Promise((ok, no) => { const r = indexedDB.open("amh-think-tank", 1); r.onupgradeneeded = () => r.result.createObjectStore("img"); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error); }); }
+const wbStore = (mode, fn) => wbDb().then(db => new Promise((ok, no) => { const t = db.transaction("img", mode), q = fn(t.objectStore("img")); t.oncomplete = () => ok(q && q.result); t.onerror = t.onabort = () => no(t.error); }));
+function wbImg(id) { if (wbImgs[id]) return wbImgs[id]; const im = wbImgs[id] = new Image(); im.onload = () => wbPaint();
+  wbStore("readonly", st => st.get(id)).then(v => { if (v) im.src = v.d; else im.lost = true; wbPaint(); }).catch(() => { im.lost = true; wbPaint(); }); return im; }
+function wbDrawImg(c, s) { const im = wbImg(s.id), [x, y] = s.pts[0]; if (im.complete && im.naturalWidth) return c.drawImage(im, x, y, s.w, s.h);
+  c.strokeStyle = "#8C9AAB"; c.lineWidth = 2; c.strokeRect(x, y, s.w, s.h); c.fillStyle = "#5B6B7C"; c.font = "22px Arial"; c.textAlign = "center"; c.fillText(im.lost ? "Photo not available in this browser" : "Loading photo", x + s.w / 2, y + s.h / 2); }
+async function wbAddPhoto(file, at) { const pg = wbPage(); let url;
+  try { url = URL.createObjectURL(file); const im = new Image(); im.src = url; await im.decode();
+    const k = Math.min(1, 1400 / Math.max(im.naturalWidth, im.naturalHeight)), cv = document.createElement("canvas"); cv.width = Math.max(1, Math.round(im.naturalWidth * k)); cv.height = Math.max(1, Math.round(im.naturalHeight * k));
+    const c = cv.getContext("2d"); c.fillStyle = "#fff"; c.fillRect(0, 0, cv.width, cv.height); c.drawImage(im, 0, 0, cv.width, cv.height);
+    const d = cv.toDataURL("image/jpeg", .86), id = Date.now().toString(36) + Math.random().toString(36).slice(2, 7), pic = new Image(); pic.src = d; await pic.decode();
+    const f = Math.min(1, 700 / cv.width, 560 / cv.height), w = Math.max(60, Math.round(cv.width * f)), h = Math.max(20, Math.round(w * cv.height / cv.width));
+    await wbStore("readwrite", st => st.put({ d, at: Date.now() }, id)).catch(() => toast("This browser can't keep photos: it will disappear when you close the page."));
+    wbImgs[id] = pic; const st = { tool: "img", id, w, h, size: 1, color: "#000", pts: [[Math.round(at ? at[0] - w / 2 : (WB_W - w) / 2), Math.round(at ? at[1] - h / 2 : (WB_H - h) / 2)]] };
+    if (pg !== wbPage()) WB.cur = Math.max(0, WB.pages.indexOf(pg));
+    wbChange(a => [...a, st]); wbTool = "move"; wbSel = st; if (document.querySelector("#view-board.show")) renderBoard();
+  } catch (e) { toast("That file could not be opened as a picture. Try JPG or PNG."); } finally { if (url) URL.revokeObjectURL(url); } }
+/* photos no page uses any more are removed a day later, so undo still works in the meantime */
+function wbClean() { if (wbClean.done) return; wbClean.done = true; const used = new Set(WB.pages.flatMap(p => p.strokes.filter(x => x.tool === "img").map(x => x.id)));
+  wbStore("readwrite", st => { const q = st.openCursor(); q.onsuccess = () => { const c = q.result; if (!c) return; if (!used.has(c.key) && Date.now() - c.value.at > 864e5) c.delete(); c.continue(); }; }).catch(() => {}); }
+document.addEventListener("paste", e => { if (!document.querySelector("#view-board.show")) return; const it = [...((e.clipboardData || {}).items || [])].find(x => x.type.startsWith("image/")), f = it && it.getAsFile(); if (!f) return;
+  e.preventDefault(); const t = document.querySelector(".wb-text"); if (t) t.blur(); wbAddPhoto(f); });
+
+function wbTextAt(p, e, old) { const ink = el("wbink"), stage = ink.parentElement, r = ink.getBoundingClientRect(), inp = document.createElement("textarea"), size = old ? old.size : wbSize, color = old ? old.color : wbColor; let done = false, cancel = false;
+  inp.className = "wb-text"; inp.dir = "auto"; inp.style.left = p[0] * r.width / WB_W + "px"; inp.style.top = p[1] * r.height / WB_H + "px"; inp.style.color = color; inp.style.fontSize = Math.max(12, (size * 5 + 14) * r.width / WB_W) + "px"; inp.placeholder = "Type, then click outside";
+  inp.value = old ? old.text : ""; inp.rows = Math.max(1, inp.value.split("\n").length); wbEditing = old || null; wbPaint();
+  stage.appendChild(inp); inp.focus(); setTimeout(() => { if (!done) inp.focus(); }, 0);
+  const pg = wbPage(), commit = () => { if (done) return; done = true; const t = inp.value.trim(); wbEditing = null; inp.remove(); if (pg !== wbPage()) return;
+    if (cancel || (old && t === old.text)) return wbPaint();
+    if (old) t ? wbReplace(old, { text: t }) : wbChange(a => a.filter(x => x !== old)); else if (t) wbChange(a => [...a, { tool: "text", color, size, text: t, pts: [p] }]); };
+  inp.onblur = commit; inp.onkeydown = ev => { if (ev.key === "Escape") { cancel = true; inp.blur(); } if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); inp.blur(); } }; }
 document.addEventListener("keydown", e => { if (!document.querySelector("#view-board.show") || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); e.shiftKey ? wbRedoFn() : wbUndo(); return; }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") { e.preventDefault(); wbRedoFn(); return; }
-  const k = { p: "pen", h: "hl", l: "line", t: "text", e: "erase" }[e.key.toLowerCase()]; if (k && !e.ctrlKey && !e.metaKey && !e.altKey) { wbTool = k; renderBoard(); } });
+  if (wbSel && (e.key === "Delete" || e.key === "Backspace")) { e.preventDefault(); wbDelSel(); return; }
+  if (e.key === "Escape" && wbSel) { wbSelect(null); return; }
+  const ar = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (ar && wbSel) { e.preventDefault(); const m = e.shiftKey ? 40 : 8; wbReplace(wbSel, { pts: wbShift(wbSel, ar[0] * m, ar[1] * m).pts }); return; }
+  const k = { v: "move", p: "pen", h: "hl", l: "line", t: "text", e: "erase" }[e.key.toLowerCase()]; if (k && !e.ctrlKey && !e.metaKey && !e.altKey) { wbTool = k; wbSel = null; renderBoard(); } });
 
 </script>
 <script>
