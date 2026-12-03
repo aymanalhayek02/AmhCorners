@@ -1,7 +1,10 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<style id="amh-frame">html{display:none!important}</style><script>if(self===top){document.getElementById("amh-frame").remove()}else{try{top.location=self.location.href}catch(e){}}</script>
 <meta charset="UTF-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' data: https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com; media-src 'self' data: blob: https://cdn.mp3quran.net https://*.mp3quran.net; frame-src https://www.youtube-nocookie.com https://www.youtube.com; connect-src 'self'; worker-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#F7F8FA">
 <title>AMH Corners</title>
@@ -1908,7 +1911,7 @@ body.pk-dragging{cursor:grabbing}
 @media (max-width:760px) and (max-height:780px){ #view-calc .sci{padding-bottom:6px} #view-calc .sci-num{gap:3px 6px} #view-calc .sci-fn{padding-bottom:4px} }
 
 </style>
-<script>window.AMH_BUILD="851b40debb4b";(function(){if(location.protocol.indexOf("http")!==0)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.v||j.v===window.AMH_BUILD)return;var k="amh-upd-"+j.v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1");location.reload()}).catch(function(){})})();</script>
+<script>window.AMH_BUILD="5172369fc063";(function(){if(location.protocol.indexOf("http")!==0)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.v||j.v===window.AMH_BUILD)return;var k="amh-upd-"+j.v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1");location.reload()}).catch(function(){})})();</script>
 </head>
 <body>
 <noscript><div style="position:fixed;inset:0;z-index:2000;background:#F7F8FA;color:#0B1220;font:16px/1.55 system-ui,Segoe UI,Arial,sans-serif;padding:28px 20px;overflow:auto"><div style="max-width:520px;margin:0 auto"><h1 style="font-size:1.5rem;margin:0 0 10px">Open AMH Corners in your browser</h1><p>This page was opened in a preview viewer (for example from WhatsApp, Telegram, email or the Files app). Previews switch off the code the site needs, so the sections cannot open.</p><p><b>To fix it:</b> use the share or "Open in" button and choose <b>Chrome</b> or <b>Safari</b>, or open the online link you were sent.</p></div></div></noscript>
@@ -7875,8 +7878,8 @@ function acCert(k) { const b = AC[k], p = acState().pass[k];
 /* ---------- back up and restore progress (progress lives in each student's own browser) ---------- */
 function backupProgress() { const blob = new Blob([JSON.stringify({ app: "AMH Corners", saved: new Date().toISOString(), data: ST }, null, 1)], { type: "application/json" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `amh-corner-progress-${fmtD(new Date())}.json`; document.body.appendChild(a); a.click(); a.remove(); toast("Progress file saved"); }
-function restoreProgress(file) { if (!file) return; const r = new FileReader();
-  r.onload = () => { try { const j = JSON.parse(r.result); if (!j || !["AMH Corners", "AMH Corner", "AMH Platform", "StatLab IE"].includes(j.app) || typeof j.data !== "object") throw 0;
+function restoreProgress(file) { if (!file) return; if (file.size > 5e6) return toast("That file is too large to be an AMH Corners progress file"); const r = new FileReader();
+  r.onload = () => { try { const j = JSON.parse(r.result); if (!j || !["AMH Corners", "AMH Corner", "AMH Platform", "StatLab IE"].includes(j.app) || typeof j.data !== "object" || !j.data || Array.isArray(j.data)) throw 0;
       localStorage.setItem(KEY, JSON.stringify(j.data)); toast("Progress restored"); setTimeout(() => location.reload(), 600); } catch (e) { toast("That file is not an AMH Corners progress file"); } };
   r.readAsText(file); }
 
@@ -8815,7 +8818,7 @@ function wireCard(q, onAnswer) { const s = mqState(), box = el("mqans"); wireRep
   el("mqbody").querySelectorAll(".opt").forEach(b => b.onclick = () => { const j = +b.dataset.j; show(j); if (!q.gen) mqRecord(q.id, j === q.a); else { logActivity(); save(); } onAnswer && onAnswer(j === q.a); });
   if (el("reveal")) el("reveal").onclick = () => show(undefined);
   if (el("topic")) el("topic").onclick = () => { el("mqtopic").hidden = !el("mqtopic").hidden; };
-  if (el("bm")) el("bm").onclick = () => { if (s.bm[q.id]) delete s.bm[q.id]; else s.bm[q.id] = 1; save(); el("bm").textContent = s.bm[q.id] ? "Bookmarked" : "Bookmark"; }; }
+  const bm = el("bm"); if (bm) bm.onclick = () => { if (s.bm[q.id]) delete s.bm[q.id]; else s.bm[q.id] = 1; save(); bm.textContent = s.bm[q.id] ? "Bookmarked" : "Bookmark"; }; }
 
 function practiceView() { const B = el("mqbody");
   if (!MQ.cur) MQ.cur = pickNext();
@@ -9472,7 +9475,8 @@ function wireLib(V) { const redraw = () => { el("lbgrid").innerHTML = libGrid();
 <script>
 /* ===== App: routing, rendering, progress (XP and belts) ===== */
 const KEY = "statlab-ie-v1";
-const ST = Object.assign({ learned: {}, quiz: {}, tasks: {}, cap: {}, dark: false }, JSON.parse(localStorage.getItem(KEY) || "{}"));
+const ST = Object.assign({ learned: {}, quiz: {}, tasks: {}, cap: {}, dark: false }, (() => { let raw = null; try { raw = localStorage.getItem(KEY); const d = JSON.parse(raw || "{}"); if (d && typeof d === "object" && !Array.isArray(d)) return d; } catch (e) {}
+  try { if (raw) localStorage.setItem(KEY + "-damaged-" + Date.now(), raw); } catch (e) {} return {}; })());
 const save = () => { localStorage.setItem(KEY, JSON.stringify(ST)); updateXP(); };
 const BELTS = [{ n: "White belt", x: 0, c: "#E3E8EC" }, { n: "Yellow belt", x: 300, c: "#E5BE3C" }, { n: "Green belt", x: 800, c: "#2E8B57" }, { n: "Black belt", x: 1500, c: "#22303C" }];
 const xp = () => Object.keys(ST.learned).length * 5 + Object.values(ST.quiz).filter(v => v === true).length * 10 + Object.keys(ST.tasks).length * 30 + Object.keys(ST.cap).length * 20 + Object.keys(ST.gameXP || {}).length * 20 + (ST.canvasXP ? 50 : 0) + Object.values((ST.mcq || {}).a || {}).filter(r => r.first).length * 2 + Object.keys(ST.bb || {}).length * 3 + Object.keys((ST.lss || {}).ch || {}).length * 5 + Object.keys((ST.lss || {}).pass || {}).length * 50;
@@ -9567,7 +9571,7 @@ function drawHero(animate) { const cv = el("heroCv"); if (!cv) return; const N =
 
 /* ---------- DMAIC road ---------- */
 let decPath = ["start"];
-function renderRoad(ph) {
+function renderRoad(ph) { if (!Object.prototype.hasOwnProperty.call(PHASES, ph)) ph = undefined;
   el("view-road").innerHTML = `<div class="page-head"><h2>The DMAIC road</h2><p>Six Sigma projects move through five phases, standardised in ISO 13053-1. Every tool on this site belongs to one or more of them. Select a phase to see its question, what it must deliver, and its tools.</p></div>
     <div class="flow" role="list">${Object.entries(PHASES).map(([k, p]) => `<button role="listitem" class="${ph === k ? "on" : ""}" onclick="renderRoad('${k}')" aria-pressed="${ph === k}"><span class="L">${k}</span><h3>${p.name}</h3><p>${p.q}</p></button>`).join("")}</div>
     <div id="phasebox"></div>
@@ -9647,7 +9651,7 @@ function toggleTask(i, on) { const b = xp(); if (on) { ST.tasks[i] = true; toast
 function toggleCap(p, on) { const b = xp(); if (on) { ST.cap[p] = true; toast(`${PHASES[p].name} phase finished, +20 XP`); } else delete ST.cap[p]; save(); gainCheck(b); }
 
 /* ---------- challenges ---------- */
-function renderQuiz(mi) { const sel = mi === undefined || mi === "" ? 0 : +mi, qs = QUIZ.map((q, i) => ({ ...q, i })).filter(q => q.m === sel);
+function renderQuiz(mi) { const sel = QUIZ.some(q => q.m === +mi) ? +mi : 0, qs = QUIZ.map((q, i) => ({ ...q, i })).filter(q => q.m === sel);
   const sc = m => { const l = QUIZ.map((q, i) => [q, i]).filter(([q]) => q.m === m); return [l.filter(([, i]) => ST.quiz[i] === true).length, l.length]; };
   el("view-quiz").innerHTML = `<div class="page-head"><h2>Challenges</h2><p>Nine questions per chapter. Your first answer counts: 10 XP if it is right. Every answer shows the reasoning.</p></div>
    <div class="quiz-wrap"><nav class="lab-index" aria-label="Chapters">${MODULES.map(m => { const [a, n] = sc(m.id); return `<a href="#quiz/${m.id}" class="${m.id === sel ? "on" : ""}">${m.id}. ${m.name} <span class="muted">${a}/${n}</span></a>`; }).join("")}</nav>
