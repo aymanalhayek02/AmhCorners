@@ -1911,7 +1911,7 @@ body.pk-dragging{cursor:grabbing}
 @media (max-width:760px) and (max-height:780px){ #view-calc .sci{padding-bottom:6px} #view-calc .sci-num{gap:3px 6px} #view-calc .sci-fn{padding-bottom:4px} }
 
 </style>
-<script>window.AMH_BUILD="5172369fc063";(function(){if(location.protocol.indexOf("http")!==0)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.v||j.v===window.AMH_BUILD)return;var k="amh-upd-"+j.v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1");location.reload()}).catch(function(){})})();</script>
+<script>window.AMH_BUILD="918d665c3089";(function(){if(location.protocol.indexOf("http")!==0)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.v||j.v===window.AMH_BUILD)return;var k="amh-upd-"+j.v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1");location.reload()}).catch(function(){})})();</script>
 </head>
 <body>
 <noscript><div style="position:fixed;inset:0;z-index:2000;background:#F7F8FA;color:#0B1220;font:16px/1.55 system-ui,Segoe UI,Arial,sans-serif;padding:28px 20px;overflow:auto"><div style="max-width:520px;margin:0 auto"><h1 style="font-size:1.5rem;margin:0 0 10px">Open AMH Corners in your browser</h1><p>This page was opened in a preview viewer (for example from WhatsApp, Telegram, email or the Files app). Previews switch off the code the site needs, so the sections cannot open.</p><p><b>To fix it:</b> use the share or "Open in" button and choose <b>Chrome</b> or <b>Safari</b>, or open the online link you were sent.</p></div></div></noscript>
@@ -10090,12 +10090,12 @@ const STUDY_VIDEOS = [
 
 </script>
 <script>
-/* ===== Innovation TV: fourteen channels on a 24-hour schedule =====
+/* ===== Innovation TV: nineteen channels on a 24-hour schedule =====
    The programme list (js/tv-data.js) is large, so it loads only when a TV is first shown; the rest of the site stays light.
    Every channel's programme is worked out from the clock (seconds since 1 January 2026), so switching on joins whatever is
    "on air" now, mid-programme, and the player carries on to the next programme by itself, like a real channel.
    Remote: ↑ ↓ change channel, number keys pick a channel, G opens the guide, F goes full screen. */
-const TV_GENRES = [["", "All"], ["pitch", "Pitches"], ["game", "Game shows"], ["biz", "Business"], ["eng", "Engineering"], ["idea", "Ideas"], ["ar", "العربية"]];
+const TV_GENRES = [["", "All"], ["pitch", "Pitches"], ["game", "Game shows"], ["biz", "Business"], ["eng", "Engineering"], ["idea", "Ideas"], ["pod", "Podcasts"], ["ar", "العربية"]];
 const TV_DEF = [
     { k: "shark", n: "Shark Tank", sub: "Entrepreneurs pitch to the Sharks", g: "pitch", col: "#1E88E5" },
     { k: "dragons", n: "Dragons' Den", sub: "BBC and CBC: pitches and negotiations", g: "pitch", col: "#C62828" },
@@ -10110,11 +10110,16 @@ const TV_DEF = [
     { k: "future", n: "Future Tech", sub: "AI, energy, cities and breakthrough inventions", g: "idea", col: "#00ACC1" },
     { k: "ted", n: "TED Ideas", sub: "Talks on innovation, creativity and learning", g: "idea", col: "#E53935" },
     { k: "arsci", n: "الدحيح وعلوم", sub: "Science and business stories in Arabic", g: "idea", ar: true, col: "#FB8C00" },
-    { k: "ardocs", n: "وثائقيات", sub: "DW, Al Jazeera and Nat Geo documentaries in Arabic", g: "eng", ar: true, col: "#546E7A" }
+    { k: "ardocs", n: "وثائقيات", sub: "DW, Al Jazeera and Nat Geo documentaries in Arabic", g: "eng", ar: true, col: "#546E7A" },
+    { k: "sos", n: "نجوم العلوم", sub: "Stars of Science: young Arab inventors build and pitch their prototypes", g: "idea", ar: true, col: "#1565C0" },
+    { k: "dupa", n: "دوباميكافين", sub: "Book summaries, habits, business and success stories", g: "biz", ar: true, col: "#6A1B9A" },
+    { k: "moneim", n: "مُنعم", sub: "بودكاست عقلية: study, focus and self-development", g: "idea", ar: true, col: "#00838F" },
+    { k: "kalimashi", n: "كلماشي", sub: "اختبار الآيس كريم, people trying things, places and ideas", g: "game", ar: true, col: "#EF6C00" },
+    { k: "podcast", n: "بودكاست | Podcasts", sub: "75% Arabic, 25% English: فنجان, سقراط, Lex Fridman, Diary of a CEO and more", g: "pod", ar: true, col: "#37474F" }
   ];
 const TV_CH = [];
 const TV = { ch: 0, on: false, genre: "", guide: false, osd: 0 };
-const TV_DATA_V = "bf85ccbf8f";
+const TV_DATA_V = "ef4813986d";
 function tvFill() { if (TV_CH.length || typeof TV_RAW === "undefined") return TV_CH.length > 0;
   TV_DEF.forEach(c => { const list = (TV_RAW[c.k] || []).filter(v => v.s > 60); if (list.length) TV_CH.push({ ...c, list }); });
   TV.ch = Math.max(0, Math.min(+(localStorage.getItem("amh-tv-ch") || 0), TV_CH.length - 1)); return TV_CH.length > 0; }
@@ -10185,7 +10190,7 @@ function tvBlock() { if (!tvFill()) { tvLoad(); return `<div class="tv2-wait" ro
     </aside>
    </div>
    ${TV.guide ? tvGuide() : ""}
-   <p class="cite">${TV_CH.reduce((a, c) => a + c.list.length, 0)} programmes from the official channels of Shark Tank Global, BBC Dragons' Den, Shark Tank Egypt, Family Feud, Jeopardy!, Who Wants To Be A Millionaire, The Chase, Al Rabiaa TV, Bank AlMalomat, اقتصاد الكوكب, TED, Veritasium, Real Engineering, Bloomberg Originals, DW, Al Jazeera, New Media Academy and others. Remote: ↑ ↓ channels, number keys, G guide, F full screen.</p></div>`; }
+   <p class="cite">${TV_CH.reduce((a, c) => a + c.list.length, 0)} programmes from the official channels of Shark Tank Global, BBC Dragons' Den, Shark Tank Egypt, Family Feud, Jeopardy!, Who Wants To Be A Millionaire, The Chase, Al Rabiaa TV, Bank AlMalomat, اقتصاد الكوكب, Stars of Science, دوباميكافين, مُنعم, كلماشي, Thmanyah, Lex Fridman, TED, Veritasium, Real Engineering, Bloomberg Originals, DW, Al Jazeera, New Media Academy and others. Remote: ↑ ↓ channels, number keys, G guide, F full screen.</p></div>`; }
 function wireTV(root) { const R = root || document; if (!TV_CH.length) return;
   const host = () => R.querySelector(".tv2") && R.querySelector(".tv2").parentElement;
   const redraw = (sw) => { const h = host(); if (!h) return; const gs = R.querySelector(".tv2-gscroll"), gx = gs ? gs.scrollLeft : null, ls = R.querySelector(".tv2-list"), ly = ls ? ls.scrollTop : 0;
@@ -10223,7 +10228,7 @@ addEventListener("keydown", e => { const api = wireTV.api; if (!api || e.ctrlKey
   else if (e.key === "g" || e.key === "G") { const b = tv.querySelector('[data-tv="guide"]'); b && b.click(); }
   else if (e.key === "f" || e.key === "F") { const b = tv.querySelector('[data-tv="full"]'); b && b.click(); } });
 function renderTV() { icHead("tv");
-  el("view-tv").innerHTML = `<div class="page-head" style="max-width:none"><h2>Innovation TV</h2><p style="max-width:var(--measure)">14 channels running around the clock: pitches, game shows, start-ups, factories, engineering and ideas, in English and Arabic. Switch on and you join whatever is on air now.</p></div><div id="tvhost">${tvBlock()}</div>`;
+  el("view-tv").innerHTML = `<div class="page-head" style="max-width:none"><h2>Innovation TV</h2><p style="max-width:var(--measure)">19 channels running around the clock: pitches, game shows, start-ups, factories, engineering and ideas, in English and Arabic. Switch on and you join whatever is on air now.</p></div><div id="tvhost">${tvBlock()}</div>`;
   wireTV(el("view-tv")); }
 
 </script>
@@ -10291,7 +10296,7 @@ function renderCorner() { icHead("corner");
      <h1>Innovators Corner</h1><p class="ic-lede">The people, factories, hospitals and algorithms that turned data into better work. Read how they did it, then use the same tools yourself.</p></div>
    <div class="ic-sky"><canvas id="icsky" aria-label="Constellation of ${HEROES.length} innovators placed by birth year; lines join people whose working lives overlapped"></canvas><p class="ic-tip" id="ictip" aria-live="polite"></p></div></section>
 
-  <section><div class="page-head"><h2>Innovation TV</h2><p>14 channels around the clock: Shark Tank, Dragons' Den, Family Feud and game shows, <span lang="ar">بنك المعلومات</span>, start-ups, factories, engineering and ideas.</p></div><div id="tvhost">${typeof tvBlock === "function" ? tvBlock() : ""}</div></section>
+  <section><div class="page-head"><h2>Innovation TV</h2><p>19 channels around the clock: Shark Tank, Dragons' Den, Family Feud and game shows, <span lang="ar">بنك المعلومات</span>, start-ups, factories, engineering and ideas.</p></div><div id="tvhost">${typeof tvBlock === "function" ? tvBlock() : ""}</div></section>
   <section><div class="page-head"><h2>Today in the Corner</h2><p>A new story, case and AI application every day.</p></div>
    <div class="ic-today">
     <a class="ic-card ic-story" href="#inno"><span class="ic-lab">Story of the day</span><span class="ic-big">${story.big}</span><b>${esc(story.t)}</b><span class="muted small">${story.cap}</span></a>
