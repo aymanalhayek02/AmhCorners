@@ -1819,6 +1819,8 @@ body.pk-dragging{cursor:grabbing}
 /* Think Tank page names */
 .wb-pages .pg{width:auto;min-width:34px;max-width:220px;padding-inline:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .wb-ren{width:180px;max-width:60vw;padding:6px 10px;border-radius:8px;font:600 16px var(--head)}
+/* Quran: surahs a reciter did not record */
+.qlist button.na{opacity:.38;cursor:not-allowed}
 
 </style>
 <style>
@@ -1911,7 +1913,7 @@ body.pk-dragging{cursor:grabbing}
 @media (max-width:760px) and (max-height:780px){ #view-calc .sci{padding-bottom:6px} #view-calc .sci-num{gap:3px 6px} #view-calc .sci-fn{padding-bottom:4px} }
 
 </style>
-<script>window.AMH_BUILD="fe9811397eed";(function(){if(location.protocol.indexOf("http")!==0)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.v||j.v===window.AMH_BUILD)return;var k="amh-upd-"+j.v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1");location.reload()}).catch(function(){})})();</script>
+<script>window.AMH_BUILD="d392ad427eb0";(function(){if(location.protocol.indexOf("http")!==0)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.v||j.v===window.AMH_BUILD)return;var k="amh-upd-"+j.v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1");location.reload()}).catch(function(){})})();</script>
 </head>
 <body>
 <noscript><div style="position:fixed;inset:0;z-index:2000;background:#F7F8FA;color:#0B1220;font:16px/1.55 system-ui,Segoe UI,Arial,sans-serif;padding:28px 20px;overflow:auto"><div style="max-width:520px;margin:0 auto"><h1 style="font-size:1.5rem;margin:0 0 10px">Open AMH Corners in your browser</h1><p>This page was opened in a preview viewer (for example from WhatsApp, Telegram, email or the Files app). Previews switch off the code the site needs, so the sections cannot open.</p><p><b>To fix it:</b> use the share or "Open in" button and choose <b>Chrome</b> or <b>Safari</b>, or open the online link you were sent.</p></div></div></noscript>
@@ -2240,7 +2242,7 @@ function amhMark(size = 32, cls = "") {
     <svg class="amh-logo" width="30" height="30" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><rect class="t" width="48" height="48" rx="12"/><path class="g" d="M12 10h6v22h18v6H12z"/><rect class="s" x="20.5" y="22.5" width="7" height="7" rx="1"/></svg><span class="bw"><b>AMH</b><span>Corners</span></span>
   </a>
   <nav class="links" id="links" aria-label="Main">
-    <a data-v="home" href="#home">Today</a>
+    <a data-v="home" href="#home">Spark Corner</a>
     <a data-v="learn" href="#learn">Terminologies Corner</a>
     <a data-v="labs" href="#labs">Labs Corner</a>
     <a data-v="calc" href="#calc">Calculator</a>
@@ -2263,7 +2265,7 @@ function amhMark(size = 32, cls = "") {
 
 <div class="drawer" id="drawer" aria-label="All sections">
   <div class="drawer-in">
-    <div class="dgroup"><h4>Learn</h4><a data-v="home" href="#home">Today</a><a data-v="road" href="#road">DMAIC road</a><a data-v="learn" href="#learn">Terminologies Corner</a><a data-v="bb" href="#bb">LSS Corner (White to Black Belt)</a><a data-v="tasks" href="#tasks">Real Life Corner</a></div>
+    <div class="dgroup"><h4>Learn</h4><a data-v="home" href="#home">Spark Corner</a><a data-v="road" href="#road">DMAIC road</a><a data-v="learn" href="#learn">Terminologies Corner</a><a data-v="bb" href="#bb">LSS Corner (White to Black Belt)</a><a data-v="tasks" href="#tasks">Real Life Corner</a></div>
     <div class="dgroup"><h4>Practise</h4><a data-v="labs" href="#labs">Labs Corner</a><a data-v="calc" href="#calc">AMH Calculator</a><a data-v="mcq" href="#mcq">Questions Corner</a><a data-v="quiz" href="#quiz">Chapter challenges</a><a data-v="games" href="#games">Games Corner</a><a data-v="board" href="#board">Think Tank Corner</a></div>
     <div class="dgroup"><h4>Explore</h4><a data-v="videos" href="#videos">Videos Corner</a><a data-v="corner" href="#corner">Innovators Corner</a><a data-v="res" href="#res">Reading Corner</a></div>
     <div class="dgroup"><h4>Organise</h4><a data-v="plan" href="#plan">Focus Corner</a><a data-v="quran" href="#quran">Quran library</a></div>
@@ -2294,7 +2296,7 @@ function amhMark(size = 32, cls = "") {
 </main>
 
 <nav class="tabbar" aria-label="Quick navigation">
-  <a data-v="home" href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Today</a>
+  <a data-v="home" href="#home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Spark</a>
   <a data-v="learn" href="#learn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h7a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H4zM20 5h-7a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h7z"/></svg>Terminologies</a>
   <a data-v="mcq" href="#mcq"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg>Questions</a>
   <a data-v="calc" href="#calc"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M16 11h0M8 15h2M12 15h2M8 18h2M12 18h4"/></svg>Calculator</a>
@@ -9732,7 +9734,8 @@ const QURAN_RECITERS = [["Yasser Al-Dosari","ياسر الدوسري","yasser-do
  ["Asim Al-Luhaidan","عاصم اللحیدان","asim-luhaidan/r1/"],
  ["Mustafa Raad Al-Azzawi","مصطفى رعد العزاوي","mustafa-azzawi/r1/"],
  ["Ali Jaber","علي جابر","ali-jaber/r1/"],
- ["Malallah Abdulrahman Al-Jaber","مال الله عبدالرحمن الجابر","malallah-jaber/r1/"]];
+ ["Malallah Abdulrahman Al-Jaber","مال الله عبدالرحمن الجابر","malallah-jaber/r1/"],
+ ["Ahmed bin Talib bin Humaid","أحمد طالب بن حميد","ahmad-humaid/r1/",[9,14,16,17,23,24,33]]];
 const QURAN_SURAHS = [["Al-Fatihah","الفاتحة",1],
  ["Al-Baqarah","البقرة",0],
  ["Aal Imran","آل عمران",0],
@@ -9851,20 +9854,23 @@ const QURAN_SURAHS = [["Al-Fatihah","الفاتحة",1],
 </script>
 <script>
 /* ===== Quran library: browse reciters and surahs; one persistent player that keeps playing on every page ===== */
-const QR_TOP = [0, 1, 2, 3];                         // Yasser Al-Dosari, Abdullah Al-Juhany, Abdullah Al-Qarafi, Bandar Balilah
+const QR_TOP = [0, 1, 2, 3, QURAN_RECITERS.findIndex(r => r[2] === "ahmad-humaid/r1/")].filter(i => i >= 0);                         // Yasser Al-Dosari, Abdullah Al-Juhany, Abdullah Al-Qarafi, Bandar Balilah
 const QA = new Audio(); QA.preload = "none";
 const qState = () => { ST.quran = ST.quran || { r: 0, s: 0, t: 0, vol: .9, rep: "next", fav: [] }; ST.quran.fav = ST.quran.fav || []; return ST.quran; };
 const pad3 = n => String(n).padStart(3, "0");
 const qTime = s => !isFinite(s) ? "0:00" : `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
 let qFilterR = "", qFilterS = "", qSaveT = 0;
 
+/* some recordings do not include every surah: their 4th item lists the missing ones */
+const qHas = (r, s) => !((QURAN_RECITERS[r] || [])[3] || []).includes(s + 1);
+const qNextHas = (r, s, d = 1) => { for (let i = 0; i < 114 && !qHas(r, s); i++) s = (s + d + 114) % 114; return s; };
 function qSrc(r, s) { return QURAN_CDN + QURAN_RECITERS[r][2] + pad3(s + 1) + ".mp3"; }
-function qLoad(r, s, play = true, at = 0) { const Q = qState(); Q.r = r; Q.s = s; Q.t = at; save();
+function qLoad(r, s, play = true, at = 0) { if (!qHas(r, s)) { s = qNextHas(r, s); at = 0; } const Q = qState(); Q.r = r; Q.s = s; Q.t = at; save();
   if (window.AMH_SANDBOX) { if (play) { const a = document.createElement("a"); a.href = qSrc(r, s); a.target = "_blank"; a.rel = "noopener"; document.body.appendChild(a); a.click(); a.remove(); } qMark(); return; }
   QA.src = qSrc(r, s); QA.volume = Q.vol; if (at) QA.addEventListener("loadedmetadata", () => { QA.currentTime = at; }, { once: true });
   if (play) QA.play().catch(() => {}); qBar(true); qMeta(); qMark(); }
 function qToggle() { if (!QA.src) return qLoad(qState().r, qState().s, true, qState().t); QA.paused ? QA.play().catch(() => {}) : QA.pause(); }
-function qStep(d) { const Q = qState(); qLoad(Q.r, (Q.s + d + 114) % 114); }
+function qStep(d) { const Q = qState(); qLoad(Q.r, qNextHas(Q.r, (Q.s + d + 114) % 114, d)); }
 function qMeta() { if (!("mediaSession" in navigator)) return; const Q = qState(), S = QURAN_SURAHS[Q.s], R = QURAN_RECITERS[Q.r];
   navigator.mediaSession.metadata = new MediaMetadata({ title: `${S[1]}  ${S[0]}`, artist: `${R[1]}  ${R[0]}`, album: "AMH Corners, Quran library" });
   [["play", () => QA.play()], ["pause", () => QA.pause()], ["previoustrack", () => qStep(-1)], ["nexttrack", () => qStep(1)],
@@ -9905,7 +9911,7 @@ QA.addEventListener("timeupdate", () => { const d = QA.duration || 0; el("qbc").
 QA.addEventListener("ended", () => { const Q = qState(); Q.t = 0; if (Q.rep === "one") { QA.currentTime = 0; QA.play(); } else if (Q.rep === "next") qStep(1); else { save(); qPaint(); } });
 
 /* ---------- library page ---------- */
-function qMark() { document.querySelectorAll("[data-qp]").forEach(b => b.classList.toggle("cur", +b.dataset.qp === qState().s));
+function qMark() { const r = qState().r; document.querySelectorAll("[data-qp]").forEach(b => { b.classList.toggle("cur", +b.dataset.qp === qState().s); const na = !qHas(r, +b.dataset.qp); b.disabled = na; b.classList.toggle("na", na); b.title = na ? "Not in this reciter's recording" : ""; });
   document.querySelectorAll("[data-qr]").forEach(b => b.setAttribute("aria-pressed", +b.dataset.qr === qState().r)); qPaint(); }
 function qRecRow(i) { const R = QURAN_RECITERS[i], Q = qState(), fav = Q.fav.includes(i);
   return `<div class="qrec"><button class="qrec-b" data-qr="${i}" aria-pressed="${Q.r === i}"><span class="qav" aria-hidden="true">${R[0].replace(/^(Abu|Al-|Shaik)\s*/i, "").split(/[\s-]+/).filter(w => /^[A-Z]/.test(w)).slice(0, 2).map(w => w[0]).join("")}</span><span class="qn"><b>${esc(R[0])}</b><span lang="ar" dir="rtl">${R[1]}</span></span></button><button class="qfav ${fav ? "on" : ""}" data-qf="${i}" aria-label="${fav ? "Remove from" : "Add to"} favourites" aria-pressed="${fav}"><svg viewBox="0 0 24 24"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button></div>`; }
