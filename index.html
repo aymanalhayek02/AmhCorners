@@ -1821,6 +1821,12 @@ body.pk-dragging{cursor:grabbing}
 .wb-ren{width:180px;max-width:60vw;padding:6px 10px;border-radius:8px;font:600 16px var(--head)}
 /* Quran: surahs a reciter did not record */
 .qlist button.na{opacity:.38;cursor:not-allowed}
+/* Think Tank text format: size box and B / I / U */
+.wb-fmt{display:inline-flex;align-items:center;gap:2px;padding:2px;border:1px solid var(--rule);border-radius:10px;background:var(--sheet)}
+.wb-fmt select{border:0;background:none;font:600 .86rem var(--head);padding:5px 4px;color:var(--ink);cursor:pointer}
+.wb-fmt button{width:32px;height:30px;border:0;border-radius:7px;background:none;color:var(--ink);font:600 .95rem Georgia,"Times New Roman",serif;cursor:pointer}
+.wb-fmt button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.wb-fmt button.on{background:var(--ink);color:var(--paper)}
 
 </style>
 <style>
@@ -1913,7 +1919,7 @@ body.pk-dragging{cursor:grabbing}
 @media (max-width:760px) and (max-height:780px){ #view-calc .sci{padding-bottom:6px} #view-calc .sci-num{gap:3px 6px} #view-calc .sci-fn{padding-bottom:4px} }
 
 </style>
-<script>window.AMH_BUILD="a0d2e25a23b9";(function(){if(location.protocol.indexOf("http")!==0)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.v||j.v===window.AMH_BUILD)return;var k="amh-upd-"+j.v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1");location.reload()}).catch(function(){})})();</script>
+<script>window.AMH_BUILD="63949630db25";(function(){if(location.protocol.indexOf("http")!==0)return;fetch("version.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.ok?r.json():null}).then(function(j){if(!j||!j.v||j.v===window.AMH_BUILD)return;var k="amh-upd-"+j.v;if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1");location.reload()}).catch(function(){})})();</script>
 </head>
 <body>
 <noscript><div style="position:fixed;inset:0;z-index:2000;background:#F7F8FA;color:#0B1220;font:16px/1.55 system-ui,Segoe UI,Arial,sans-serif;padding:28px 20px;overflow:auto"><div style="max-width:520px;margin:0 auto"><h1 style="font-size:1.5rem;margin:0 0 10px">Open AMH Corners in your browser</h1><p>This page was opened in a preview viewer (for example from WhatsApp, Telegram, email or the Files app). Previews switch off the code the site needs, so the sections cannot open.</p><p><b>To fix it:</b> use the share or "Open in" button and choose <b>Chrome</b> or <b>Safari</b>, or open the online link you were sent.</p></div></div></noscript>
@@ -6439,12 +6445,17 @@ const WB_PROMPTS = [
   "Draw a p-chart frame and write its limit formula. Why do limits change when n changes?"
 ];
 let WB = null, wbTool = "pen", wbColor = WB_INKS[0][1], wbSize = 4, wbRedo = [], wbDrawing = null;
+/* text format for the next text you write (a selected text shows and changes its own) */
+let wbFs = 20, wbB = false, wbI = false, wbU = false;
+const WB_SIZES = [10, 12, 14, 16, 18, 20, 24, 28, 32, 36, 40, 48, 60, 72];
 function wbLoad() { if (WB) return WB; try { WB = JSON.parse(localStorage.getItem(WB_KEY)); } catch (e) { WB = null; }
   if (!WB || !WB.pages || !WB.pages.length) WB = { pages: [{ paper: "graph", tpl: "none", strokes: [] }], cur: 0 }; return WB; }
 function wbSave() { try { localStorage.setItem(WB_KEY, JSON.stringify(WB)); } catch (e) { toast("Storage is full: delete a page or export it as PNG."); } }
 const wbPage = () => WB.pages[WB.cur];
-const wbFont = st => `${Math.round(st.size * 5 + 14)}px "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive`;
-const wbLH = st => st.size * 6 + 18;
+const wbPx = st => st.fs ? st.fs * 1.6 : st.size * 5 + 14;
+const wbFsOf = st => st.fs || Math.max(10, Math.round((st.size * 5 + 14) / 1.6));
+const wbFont = st => `${st.i ? "italic " : ""}${st.b ? "bold " : ""}${Math.round(wbPx(st))}px "Segoe Print", "Bradley Hand", "Comic Sans MS", cursive`;
+const wbLH = st => st.fs ? Math.round(wbPx(st) * 1.32) : st.size * 6 + 18;
 const wbRTL = t => { const m = String(t).match(/[A-Za-z\u0590-\u08FF]/); return !!m && /[\u0590-\u08FF]/.test(m[0]); };
 /* text wraps at its own width (set with the corner handle) or, by default, just before the right edge of the board */
 const wbTW = st => { const room = WB_W - st.pts[0][0] - 12; return Math.max(80, Math.min(st.w || room - 18, room)); };
@@ -6475,6 +6486,7 @@ function renderBoard() { wbLoad(); const pg = wbPage(), prompt = WB_PROMPTS[dayI
       <div class="seg" role="group" aria-label="Tool">${[["move", "Move", "V"], ["pen", "Pen", "P"], ["hl", "Highlighter", "H"], ["line", "Line", "L"], ["text", "Text", "T"], ["erase", "Eraser", "E"]].map(([k, l, s]) => `<button data-tool="${k}" class="${wbTool === k ? "on" : ""}" title="${l} (${s})" aria-pressed="${wbTool === k}">${l}</button>`).join("")}</div>
       <div class="inks" role="group" aria-label="Colour">${WB_INKS.map(([n, c]) => `<button data-ink="${c}" class="${wbColor === c ? "on" : ""}" style="--c:${c}" title="${n}" aria-label="${n}" aria-pressed="${wbColor === c}"></button>`).join("")}</div>
       <button class="btn sm quiet" id="wbphoto" title="Add a photo, or paste one with Ctrl+V">Add photo</button><input type="file" id="wbfile" accept="image/*" hidden><button class="btn sm quiet" id="wbdelsel" hidden>Delete selected</button>
+      <span class="wb-fmt" role="group" aria-label="Text format"><select id="wbfs" aria-label="Text size" title="Text size">${WB_SIZES.map(n => `<option value="${n}">${n}</option>`).join("")}</select><button data-fmt="b" title="Bold (Ctrl+B)" aria-label="Bold"><b>B</b></button><button data-fmt="i" title="Italic (Ctrl+I)" aria-label="Italic"><i>I</i></button><button data-fmt="u" title="Underline (Ctrl+U)" aria-label="Underline"><u>U</u></button></span>
       <label class="ui small">Size <input type="range" id="wbsize" min="1" max="24" value="${wbSize}" style="width:90px;vertical-align:middle"></label>
       <select id="wbpaper" aria-label="Paper">${WB_PAPERS.map(([k, l]) => `<option value="${k}" ${pg.paper === k ? "selected" : ""}>${l}</option>`).join("")}</select>
       <select id="wbtpl" aria-label="Template">${WB_TEMPLATES.map(([k, l]) => `<option value="${k}" ${pg.tpl === k ? "selected" : ""}>${l}</option>`).join("")}</select>
@@ -6485,7 +6497,7 @@ function renderBoard() { wbLoad(); const pg = wbPage(), prompt = WB_PROMPTS[dayI
     <div class="wb-stage"><canvas id="wbbg" width="${WB_W}" height="${WB_H}" aria-hidden="true"></canvas><canvas id="wbink" width="${WB_W}" height="${WB_H}" aria-label="Drawing area"></canvas></div>
     <div class="wb-pages"><span class="ui small muted">Pages</span>${WB.pages.map((p, i) => `<button class="pg ${i === WB.cur ? "on" : ""}" data-pg="${i}" title="Double-click to rename" ${i === WB.cur ? 'aria-current="page"' : ""}><bdi>${esc(wbName(p, i))}</bdi></button>`).join("")}<button class="pg" id="wbadd" title="New page">+</button><button class="btn sm quiet" id="wbren">Rename page</button>${WB.pages.length > 1 ? `<button class="btn sm quiet" id="wbdel">Delete this page</button>` : ""}</div>
   </div>
-  <p class="small muted" style="margin-top:10px">Move: drag text, photos or drawings; arrow keys nudge, Delete removes, double-click text to edit it, drag the corner of a photo to resize it, or of a text to make it wider or narrower. While typing, Enter finishes and Shift+Enter starts a new line. Shortcuts: V move, P pen, H highlighter, L line, T text, E eraser, Ctrl+Z undo, Ctrl+Y redo.</p>`;
+  <p class="small muted" style="margin-top:10px">Move: drag text, photos or drawings; arrow keys nudge, Delete removes, double-click text to edit it, drag the corner of a photo to resize it, or of a text to make it wider or narrower. While typing, Enter finishes and Shift+Enter starts a new line. Text size, B, I and U change the selected text, or the next text you write (Ctrl+B, Ctrl+I, Ctrl+U). Shortcuts: V move, P pen, H highlighter, L line, T text, E eraser, Ctrl+Z undo, Ctrl+Y redo.</p>`;
   wbWire(); wbPaint(); wbClean(); curDraw = null; }
 
 function wbBg() { const c = el("wbbg").getContext("2d"), pg = wbPage(), ink = "#1B2A3A";
@@ -6513,7 +6525,8 @@ function wbStroke(c, s) { c.save(); c.lineCap = "round"; c.lineJoin = "round";
   if (s.tool === "text") { c.fillStyle = s.color; c.font = wbFont(s); c.textBaseline = "top"; const L = wbLines(s);
     /* Arabic (or any text whose first letter is right-to-left) is laid out right to left and aligned to the right edge of its box */
     const rtl = wbRTL(s.text), x = rtl ? s.pts[0][0] + wbBox(s)[2] : s.pts[0][0]; if (rtl) { c.direction = "rtl"; c.textAlign = "right"; }
-    L.lines.forEach((ln, i) => c.fillText(ln, x, s.pts[0][1] + i * wbLH(s))); c.restore(); return; }
+    L.lines.forEach((ln, i) => { const y = s.pts[0][1] + i * wbLH(s); c.fillText(ln, x, y);
+      if (s.u && ln.trim()) { const w = L.widths[i], uy = Math.round(y + wbPx(s) * 1.12); c.fillRect(rtl ? x - w : x, uy, w, Math.max(1.5, wbPx(s) / 15)); } }); c.restore(); return; }
   if (s.tool === "erase") { c.globalCompositeOperation = "destination-out"; c.strokeStyle = "#000"; }
   else if (s.tool === "hl") { c.globalAlpha = .28; c.strokeStyle = s.color; c.lineCap = "butt"; }
   else c.strokeStyle = s.color;
@@ -6526,7 +6539,7 @@ function wbPaint() { if (!el("wbink")) return; wbBg(); const c = el("wbink").get
 function wbWire() { const ink = el("wbink"), V = el("view-board");
   const pos = e => { const r = ink.getBoundingClientRect(); return [Math.round((e.clientX - r.left) / r.width * WB_W * 10) / 10, Math.round((e.clientY - r.top) / r.height * WB_H * 10) / 10, e.pointerType === "pen" && e.pressure ? Math.round(e.pressure * 100) / 100 : .5]; };
   ink.onpointerdown = e => { if (e.button > 0) return; e.preventDefault(); const p = pos(e), open = document.querySelector(".wb-text");
-    if (open) { open.blur(); return; }
+    if (open) { const ed = wbTextAt.cur; ed ? ed.commit() : open.blur(); return; }
     if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
     if (wbTool === "move" || wbTool === "text") { const i = wbHandle(p, e.pointerType) ? wbPage().strokes.indexOf(wbSel) : wbHit(p, wbTool === "text", e.pointerType);
       if (i >= 0) { const st = wbPage().strokes[i], onHandle = wbSel === st && wbHandle(p, e.pointerType), again = !onHandle && wbSel === st && performance.now() - wbLastTap < 450; wbLastTap = performance.now();
@@ -6546,7 +6559,11 @@ function wbWire() { const ink = el("wbink"), V = el("view-board");
   V.querySelectorAll("[data-tool]").forEach(b => b.onclick = () => { wbTool = b.dataset.tool; wbSel = null; renderBoard(); });
   V.querySelectorAll("[data-ink]").forEach(b => b.onclick = () => { wbColor = b.dataset.ink; if (wbSel && wbSel.tool !== "img") wbReplace(wbSel, { color: wbColor }); if (wbTool === "erase") wbTool = "pen"; renderBoard(); });
   el("wbsize").oninput = e => wbSize = +e.target.value;
-  el("wbsize").onchange = e => { if (wbSel && wbSel.tool !== "img") wbReplace(wbSel, { size: +e.target.value }); };
+  el("wbsize").onchange = e => { if (wbSel && wbSel.tool !== "img" && wbSel.tool !== "text") wbReplace(wbSel, { size: +e.target.value }); };
+  el("wbfs").onmousedown = () => { const ed = wbTextAt.cur; if (ed) ed.keep = true; };
+  el("wbfs").onchange = e => wbFormat({ fs: +e.target.value });
+  V.querySelectorAll("[data-fmt]").forEach(b => { b.onmousedown = ev => ev.preventDefault(); b.onclick = () => wbFormat({ [b.dataset.fmt]: "toggle" }); });
+  wbFmtUI();
   el("wbphoto").onclick = () => el("wbfile").click();
   el("wbfile").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f) wbAddPhoto(f); };
   el("wbdelsel").onclick = wbDelSel; el("wbdelsel").hidden = !wbSel;
@@ -6571,7 +6588,18 @@ function wbChange(fn) { const a = wbPage().strokes; wbMark(a.slice()); wbPage().
 function wbReplace(st, patch) { const n = { ...st, ...patch }; if (wbSel === st) wbSel = n; wbChange(a => a.map(x => x === st ? n : x)); }
 function wbUndo() { const a = wbPage().strokes; if (!wbHist.length && !a.length) return; wbRedo.push(a.slice()); wbPage().strokes = wbHist.length ? wbHist.pop() : a.slice(0, -1); wbSelect(null); wbSave(); wbPaint(); }
 function wbRedoFn() { if (!wbRedo.length) return; wbHist.push(wbPage().strokes.slice()); wbPage().strokes = wbRedo.pop(); wbSelect(null); wbSave(); wbPaint(); }
-function wbSelect(st) { wbSel = st; const b = el("wbdelsel"); if (b) b.hidden = !st; wbPaint(); }
+function wbSelect(st) { wbSel = st; const b = el("wbdelsel"); if (b) b.hidden = !st; wbFmtUI(); wbPaint(); }
+/* the size box and B/I/U show the selected text's format, or the format for the next new text */
+function wbFmtUI() { const t = wbSel && wbSel.tool === "text" ? wbSel : null, f = wbTextAt.cur ? wbTextAt.cur.F : t ? { fs: wbFsOf(t), b: !!t.b, i: !!t.i, u: !!t.u } : { fs: wbFs, b: wbB, i: wbI, u: wbU };
+  const sel = el("wbfs"); if (!sel) return; if (![...sel.options].some(o => +o.value === f.fs)) sel.insertAdjacentHTML("beforeend", `<option value="${f.fs}">${f.fs}</option>`); sel.value = f.fs;
+  document.querySelectorAll("#view-board [data-fmt]").forEach(b => { const on = f[b.dataset.fmt]; b.setAttribute("aria-pressed", on); b.classList.toggle("on", on); }); }
+/* change: { fs: n } or { b|i|u: "toggle" }; applies to the selected text, otherwise to the next new text */
+function wbFormat(ch) { const ed = wbTextAt.cur;
+  if (ed) { if ("fs" in ch) ed.F.fs = ch.fs; for (const k of ["b", "i", "u"]) if (ch[k]) ed.F[k] = !ed.F[k]; if (!ed.old) { wbFs = ed.F.fs; wbB = ed.F.b; wbI = ed.F.i; wbU = ed.F.u; } ed.look(); ed.inp.focus(); return; }
+  const t = wbSel && wbSel.tool === "text" ? wbSel : null;
+  if (t) { const patch = {}; for (const k in ch) patch[k] = ch[k] === "toggle" ? !t[k] : ch[k]; if (patch.fs && !t.fs) patch.size = t.size; wbReplace(t, patch); }
+  else { if ("fs" in ch) wbFs = ch.fs; if (ch.b) wbB = !wbB; if (ch.i) wbI = !wbI; if (ch.u) wbU = !wbU; }
+  wbFmtUI(); }
 function wbDelSel() { if (!wbSel) return; const st = wbSel; wbSelect(null); wbChange(a => a.filter(x => x !== st)); }
 function wbBox(st) { const [x, y] = st.pts[0];
   if (st.tool === "img") return [x, y, st.w, st.h];
@@ -6620,18 +6648,21 @@ function wbClean() { if (wbClean.done) return; wbClean.done = true; const used =
 document.addEventListener("paste", e => { if (!document.querySelector("#view-board.show")) return; const it = [...((e.clipboardData || {}).items || [])].find(x => x.type.startsWith("image/")), f = it && it.getAsFile(); if (!f) return;
   e.preventDefault(); const t = document.querySelector(".wb-text"); if (t) t.blur(); wbAddPhoto(f); });
 
-function wbTextAt(p, e, old) { const ink = el("wbink"), stage = ink.parentElement, r = ink.getBoundingClientRect(), inp = document.createElement("textarea"), size = old ? old.size : wbSize, color = old ? old.color : wbColor; let done = false, cancel = false;
-  inp.className = "wb-text"; inp.dir = "auto"; inp.style.left = p[0] * r.width / WB_W + "px"; inp.style.top = p[1] * r.height / WB_H + "px"; inp.style.color = color; inp.style.fontSize = Math.max(12, (size * 5 + 14) * r.width / WB_W) + "px"; inp.style.width = wbTW({ pts: [p], w: old && old.w }) * r.width / WB_W + 14 + "px"; inp.placeholder = "Type here. Enter finishes, Shift+Enter starts a new line";
+function wbTextAt(p, e, old) { const ink = el("wbink"), stage = ink.parentElement, r = ink.getBoundingClientRect(), inp = document.createElement("textarea"), size = old ? old.size : wbSize, color = old ? old.color : wbColor, F = old ? { fs: wbFsOf(old), b: !!old.b, i: !!old.i, u: !!old.u } : { fs: wbFs, b: wbB, i: wbI, u: wbU }; let done = false, cancel = false;
+  inp.className = "wb-text"; inp.dir = "auto"; inp.style.left = p[0] * r.width / WB_W + "px"; inp.style.top = p[1] * r.height / WB_H + "px"; inp.style.color = color; const look = () => { wbFmtUI(); const st = { fs: F.fs, size }; inp.style.fontSize = Math.max(10, wbPx(st) * r.width / WB_W) + "px"; inp.style.fontWeight = F.b ? "700" : "400"; inp.style.fontStyle = F.i ? "italic" : "normal"; inp.style.textDecoration = F.u ? "underline" : "none"; }; wbTextAt.cur = { F, look, old, inp, commit: () => commit() }; look(); inp.style.width = wbTW({ pts: [p], w: old && old.w }) * r.width / WB_W + 14 + "px"; inp.placeholder = "Type here. Enter finishes, Shift+Enter starts a new line";
   inp.value = old ? old.text : ""; inp.rows = Math.max(1, inp.value.split("\n").length); wbEditing = old || null; wbPaint();
   const grow = () => { inp.style.height = "auto"; inp.style.height = inp.scrollHeight + 2 + "px"; }; inp.addEventListener("input", grow);
   stage.appendChild(inp); grow(); inp.focus(); setTimeout(() => { if (!done) inp.focus(); }, 0);
-  const pg = wbPage(), commit = () => { if (done) return; done = true; const t = inp.value.trim(); wbEditing = null; inp.remove(); if (pg !== wbPage()) return;
+  const pg = wbPage(), commit = () => { if (done) return; done = true; wbTextAt.cur = null; const t = inp.value.trim(); wbEditing = null; inp.remove(); if (pg !== wbPage()) return;
     if (cancel || (old && t === old.text)) return wbPaint();
-    if (old) t ? wbReplace(old, { text: t }) : wbChange(a => a.filter(x => x !== old)); else if (t) wbChange(a => [...a, { tool: "text", color, size, text: t, pts: [p] }]); };
-  inp.onblur = commit; inp.onkeydown = ev => { if (ev.key === "Escape") { cancel = true; inp.blur(); } if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); inp.blur(); } }; }
+    if (old) t ? wbReplace(old, { text: t }) : wbChange(a => a.filter(x => x !== old)); else if (t) { const st = { tool: "text", color, size, fs: F.fs, b: F.b, i: F.i, u: F.u, text: t, pts: [p] }; wbChange(a => [...a, st]); wbSelect(st); } };
+  inp.onblur = () => { const ed = wbTextAt.cur; if (ed && ed.keep) { ed.keep = false; return; } commit(); };
+  inp.addEventListener("focus", () => { const ed = wbTextAt.cur; if (ed) ed.keep = false; }); inp.onkeydown = ev => { if (ev.key === "Escape") { cancel = true; inp.blur(); } if (ev.key === "Enter" && !ev.shiftKey) { ev.preventDefault(); inp.blur(); }
+    const k = (ev.ctrlKey || ev.metaKey) && { b: "b", i: "i", u: "u" }[ev.key.toLowerCase()]; if (k) { ev.preventDefault(); wbFormat({ [k]: "toggle" }); } }; }
 document.addEventListener("keydown", e => { if (!document.querySelector("#view-board.show") || /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) return;
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); e.shiftKey ? wbRedoFn() : wbUndo(); return; }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "y") { e.preventDefault(); wbRedoFn(); return; }
+  if ((e.ctrlKey || e.metaKey) && /^[biu]$/i.test(e.key) && wbSel && wbSel.tool === "text") { e.preventDefault(); wbFormat({ [e.key.toLowerCase()]: "toggle" }); return; }
   if (wbSel && (e.key === "Delete" || e.key === "Backspace")) { e.preventDefault(); wbDelSel(); return; }
   if (e.key === "Escape" && wbSel) { wbSelect(null); return; }
   const ar = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key]; if (ar && wbSel) { e.preventDefault(); const m = e.shiftKey ? 40 : 8; wbReplace(wbSel, { pts: wbShift(wbSel, ar[0] * m, ar[1] * m).pts }); return; }
